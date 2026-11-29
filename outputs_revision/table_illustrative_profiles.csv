@@ -1,0 +1,4 @@
+age,male,packyears,spare,predicted,90%_band_low,90%_band_high,flag_if_measured_below,band_low_sex_specific,band_high_sex_specific,flag_below_sex_specific
+25,1,0,3,34.7,26.82,43.96,29.37,24.58,46.17,27.67
+45,1,0,3,37.48,29.6,46.75,32.15,27.36,48.96,30.46
+63,0,5,1,17.74,9.86,27.01,12.41,11.96,24.4,13.96

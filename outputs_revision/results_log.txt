@@ -1,0 +1,171 @@
+
+Columns found:
+ ['Testperson (number)', 'Gender (M/F)', 'Age (years)', 'Medicin (n)', 'Smokingstatus (Yes=1, No=2, previously=3)', 'Packyears', 'Activitylevel work (1-4)', 'Activitylevel sparetime (1-4)', 'B1SD', 'B1SND', 'B1EAD', 'B1EAND', 'B2BS', 'B2BAE', 'B2SS', 'B2SEA', 'SHD', 'SHND', 'S1D', 'S1ND', 'RHD', 'RHND', 'RFD', 'RFND']
+
+=== VARIABLE SANITY CHECK ===
+variable | n | mean | SD | min | max | Spearman rho with age | reading
+SHD    | 354 |    23.71 |    9.03 |     7.86 |    55.48 | -0.50 | declines with age -> strength-like
+SHND   | 354 |    21.98 |    8.64 |     6.55 |    55.60 | -0.45 | declines with age -> strength-like
+S1D    | 349 |   149.99 |   66.39 |    18.78 |   326.14 | -0.58 | declines with age -> strength-like
+S1ND   | 349 |   146.09 |   64.51 |     0.77 |   329.94 | -0.57 | declines with age -> strength-like
+RHD    | 353 |   636.64 |  204.37 |   379.33 |  2076.00 | +0.63 | RISES with age -> time/latency-like (NOT a force)
+RHND   | 353 |   638.62 |  187.54 |   386.33 |  1845.00 | +0.66 | RISES with age -> time/latency-like (NOT a force)
+RFD    | 350 |   889.06 |  905.65 |   494.67 | 17094.33 | +0.72 | RISES with age -> time/latency-like (NOT a force)
+RFND   | 350 |   883.43 |  474.85 |   490.33 |  6161.00 | +0.73 | RISES with age -> time/latency-like (NOT a force)
+Check units/definitions against the dataset documentation and Eika et al. (2019) before continuing.
+
+Predictors used in the models: ['age', 'male', 'packyears', 'spare']
+=== MISSING-DATA DIAGNOSTICS (read before trusting any model) ===
+Smoking status (1=yes, 2=no, 3=previously) vs pack-years missing:
+packyears missing  False  True 
+status                         
+0.0                    1      0
+1.0                   30      0
+2.0                  101    112
+3.0                  101      0
+Pack-years by smoking status:
+              count  mean   std  min  25%   50%   75%   max
+smoke_status                                               
+0.0             1.0   0.0   NaN  0.0  0.0   0.0   0.0   0.0
+1.0            30.0  22.0  15.5  0.0  8.5  20.0  35.8  50.0
+2.0           101.0   0.3   1.8  0.0  0.0   0.0   0.0  15.0
+3.0           101.0  16.5  14.2  1.0  5.0  12.0  23.0  65.0
+Work activity value counts (incl. missing): {0.0: 22, 1.0: 33, 2.0: 92, 3.0: 71, 4.0: 4, nan: 132}
+Work activity missing by age group:
+work   False  True 
+age                
+20-40     99      7
+41-60     82      5
+61+       41    120
+FIX APPLIED: pack-years set to 0 for 112 never-smokers with a blank value
+
+=== MISSINGNESS (before imputation; after the optional fix) ===
+age               0
+male              0
+packyears         8
+work            132
+spare             8
+y                 0
+y_nd              0
+smoke_status      9
+
+Analysis n = 354
+
+=== DESCRIPTIVES ===
+Age: mean 55.1 SD 20.8, range 20-99
+Male: 144 (40.7%)
+Target: mean 23.71 SD 9.03 median 21.69 IQR 17.21-28.64
+Pack-years: median 0.0  non-smokers (0): 210
+Work activity counts: {0.0: 22, 1.0: 33, 2.0: 92, 3.0: 71, 4.0: 4}
+Spare activity counts: {1.0: 30, 2.0: 133, 3.0: 137, 4.0: 46}
+
+=== OUTLIERS (target, 1.5xIQR rule) ===
+flagged: 7 of 354; all RETAINED in the primary analysis (sensitivity below)
+
+=== AGE-GROUP ANOVA ===
+Young 20-40: n=106, mean 27.46 SD 8.84, Shapiro p=0.000
+Middle 41-60: n=87, mean 27.01 SD 8.54, Shapiro p=0.002
+Older 61+: n=161, mean 19.46 SD 7.49, Shapiro p=0.000
+Levene p = 0.1001
+ANOVA F=40.03, p=2.2e-16, eta^2=0.186
+Welch/robust check: Kruskal-Wallis p = 0.0
+Tukey Young 20-40 vs Middle 41-60: diff +0.45 95%CI [-2.33, 3.23], p=0.923
+Tukey Young 20-40 vs Older 61+: diff +8.00 95%CI [5.60, 10.41], p=2.83e-13
+Tukey Middle 41-60 vs Older 61+: diff +7.55 95%CI [4.99, 10.11], p=5.63e-11
+
+=== SEX DIFFERENCE ===
+male 30.28+/-9.42 (n=144); female 19.20+/-5.18 (n=210)
+Welch t=12.84, p=5.3e-28, diff 11.08 95%CI [9.39, 12.77], Cohen d=1.54
+
+=== ORDINAL ACTIVITY (treated as ordinal: Spearman; entered as numeric scores in models) ===
+work: Spearman rho=+0.05, p=0.473
+spare: Spearman rho=+0.26, p=8.87e-07
+packyears: Spearman rho=-0.07, p=0.21
+age: Spearman rho=-0.50, p=6.78e-24
+
+=== NESTED CV: outer 5-fold x 10 repeats = 50 folds; inner 3-fold tuning ===
+done: Linear regression
+done: SVR (RBF)
+done: Gradient boosting
+done: Random forest
+
+=== TABLE: nested repeated-CV performance, mean [95% CI over repeats] ===
+            Model               MAE              RMSE                R2
+Linear regression 4.22 [4.20, 4.23] 5.70 [5.67, 5.73] 0.59 [0.58, 0.60]
+        SVR (RBF) 3.88 [3.83, 3.92] 5.31 [5.26, 5.37] 0.64 [0.63, 0.65]
+Gradient boosting 3.90 [3.87, 3.93] 5.26 [5.22, 5.30] 0.65 [0.64, 0.66]
+    Random forest 3.97 [3.95, 4.00] 5.35 [5.31, 5.38] 0.64 [0.63, 0.64]
+
+=== PAIRED COMPARISON (corrected resampled t-test, MAE; negative diff favours RF) ===
+RF - Linear regression: mean MAE diff -0.244, t=-1.59, p=0.118
+RF - SVR (RBF): mean MAE diff +0.098, t=0.89, p=0.380
+RF - Gradient boosting: mean MAE diff +0.074, t=1.02, p=0.313
+
+=== NORM-TABLE BASELINE (sex x age-band mean, same 50 outer folds) ===
+MAE 3.98   R2 0.635
+TABLE 2 ROW (mean [95% CI over repeats]):
+  Norm table MAE: 3.98 [3.96, 4.00]
+  Norm table RMSE: 5.36 [5.33, 5.38]
+  Norm table R2: 0.63 [0.63, 0.64]
+Random forest - norm table: mean MAE diff -0.008, t=-0.10, p=0.922  (negative = model better)
+Linear regression - norm table: mean MAE diff +0.236, t=1.61, p=0.113  (negative = model better)
+
+=== REDUCED MODELS: does lifestyle add anything? (RF, fixed hyperparameters, R2 mean over folds) ===
+age only               R2 = 0.154  (SD across folds 0.103)
+age + sex              R2 = 0.644  (SD across folds 0.065)
+age + sex + leisure    R2 = 0.643  (SD across folds 0.065)
+all predictors         R2 = 0.639  (SD across folds 0.065)
++ work (blank=0, + flag) R2 = 0.637  (SD across folds 0.065)   <- sensitivity only
+Complete cases only (n=346): R2 = 0.632
+
+Outlier sensitivity (RF, outliers removed, 5-fold CV R2): 0.628
+
+=== HELD-OUT TEST SET (n=71), best params {'m__max_depth': None, 'm__min_samples_leaf': 8, 'm__n_estimators': 200} ===
+MAE  3.86 95%CI [3.04, 4.71]
+RMSE 5.21 95%CI [4.18, 6.12]
+R2   0.712 95%CI [0.601, 0.787]
+MAE as % of mean target: 16.3%
+
+=== FEATURE IMPORTANCE (permutation on held-out test set; MDI shown for contrast) ===
+  feature  permutation_dMAE_mean  permutation_dMAE_sd      MDI
+     male               3.892030             0.674652 0.458077
+      age               2.822618             0.380215 0.508032
+    spare               0.049134             0.055853 0.021785
+packyears              -0.029909             0.034817 0.012106
+Predictor correlations (|rho| > 0.5 means importance is shared):
+            age  male  packyears  spare
+age        1.00  0.06       0.31  -0.21
+male       0.06  1.00       0.13   0.10
+packyears  0.31  0.13       1.00  -0.12
+spare     -0.21  0.10      -0.12   1.00
+
+Out-of-fold residual SD = 5.33; empirical 90% residual band [-7.88, 9.27]
+
+=== ERROR BY GROUP (out-of-fold) ===
+female: n=210, MAE 2.88, residual SD 3.78, 90% band [-5.78, 6.66]
+male: n=144, MAE 5.49, residual SD 7.02, 90% band [-10.12, 11.48]
+              mean   std  <lambda_0>
+age_group                           
+Young 20-40   0.10  5.89        4.11
+Middle 41-60 -0.39  5.49        4.12
+Older 61+     0.03  4.87        3.73
+
+=== ILLUSTRATIVE PROFILES (copy into the case table) ===
+ age  male  packyears  spare  predicted  90%_band_low  90%_band_high  flag_if_measured_below  band_low_sex_specific  band_high_sex_specific  flag_below_sex_specific
+  25     1          0      3      34.70         26.82          43.96                   29.37                  24.58                   46.17                    27.67
+  45     1          0      3      37.48         29.60          46.75                   32.15                  27.36                   48.96                    30.46
+  63     0          5      1      17.74          9.86          27.01                   12.41                  11.96                   24.40                    13.96
+
+=== EXPONENTIAL MODEL (analytic; k values are HYPOTHETICAL scenarios, not estimates) ===
+k=0.004 1/s -> T50 = ln2/k =  173.3 s  (identical for every F0)
+k=0.006 1/s -> T50 = ln2/k =  115.5 s  (identical for every F0)
+k=0.008 1/s -> T50 = ln2/k =   86.6 s  (identical for every F0)
+k=0.010 1/s -> T50 = ln2/k =   69.3 s  (identical for every F0)
+k=0.014 1/s -> T50 = ln2/k =   49.5 s  (identical for every F0)
+
+Force remaining after 30 s for the illustrative profiles (scenario k only):
+profile age=25: predicted F0=34.70 -> F(30s) = 29.87 (k=0.005), 25.71 (k=0.010)
+profile age=45: predicted F0=37.48 -> F(30s) = 32.26 (k=0.005), 27.77 (k=0.010)
+profile age=63: predicted F0=17.74 -> F(30s) = 15.27 (k=0.005), 13.14 (k=0.010)
+
+DONE. Figures and CSV tables are in: outputs_revision
