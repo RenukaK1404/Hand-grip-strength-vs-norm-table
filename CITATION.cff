@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Hand-grip strength prediction vs norm table: analysis code"
+authors:
+  - family-names: "K"
+    given-names: "Renuka"
+  - family-names: "Priyanka"
+    given-names: "S. A."
+  - family-names: "Rose J"
+    given-names: "Raphel"
+version: 1.0.0
+date-released: [2026-11-29]
+repository-code: "https://github.com/RenukaK1404/Hand-grip-strength-vs-norm-table"
