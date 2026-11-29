@@ -36,7 +36,7 @@ n = 354; random forest nested CV: MAE 3.97 kg, R2 0.64; norm table MAE 3.98 kg;
 age + sex only R2 0.644.
 
 ## Environment
-Python [version]; packages as in requirements.txt.
+Python 3.13.2; packages as in requirements.txt.
 
 ## License
 Code: MIT. The dataset has its own licence (see its Mendeley page).
